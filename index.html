@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Belleza | Lista de Precios y Pedidos</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond (elegante) & Plus Jakarta Sans (legible y moderna) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        rosebrand: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            300: '#fda4af',
+                            400: '#fb7185',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            800: '#9f1239',
+                            900: '#881337',
+                        },
+                        cream: '#fdfbf9',
+                        gold: '#d4af37'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-cream text-stone-800 font-sans antialiased selection:bg-rosebrand-200 selection:text-rosebrand-900 pb-28">
+
+    <!-- =====================================================================
+         MEMBRETE UNIVERSAL (Editá el nombre y subtítulo directamente aquí)
+         ===================================================================== -->
+    <header class="bg-gradient-to-b from-rosebrand-100/80 via-rosebrand-50/50 to-cream border-b border-rosebrand-200/60 pt-8 pb-6 px-4 text-center relative overflow-hidden">
+        <!-- Decoración sutil de fondo -->
+        <div class="absolute -top-10 -left-10 w-36 h-36 bg-rosebrand-200/30 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-amber-200/20 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div class="max-w-2xl mx-auto relative z-10">
+            <!-- Emblema / Logo Universal -->
+            <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-white shadow-sm border border-rosebrand-200 flex items-center justify-center text-rosebrand-500 text-2xl">
+                <i class="fa-solid fa-spa"></i>
+            </div>
+
+            <!-- Nombre del Emprendimiento -->
+            <h1 id="brand-name" class="font-serif text-4xl sm:text-5xl font-bold text-rosebrand-900 tracking-tight">
+                TU MARCA AQUÍ
+            </h1>
+
+            <!-- Subtítulo / Slogan -->
+            <p id="brand-slogan" class="text-xs sm:text-sm uppercase tracking-[0.2em] text-rosebrand-700/80 font-medium mt-1">
+                Cosmética • Skincare • Cuidado Personal
+            </p>
+
+            <!-- Etiqueta de Lista de Precios -->
+            <div class="mt-4 inline-flex items-center gap-2 bg-white/90 backdrop-blur-sm border border-rosebrand-200/80 px-4 py-1.5 rounded-full shadow-sm text-xs text-stone-600">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>Lista de Precios Oficial • Pedidos por WhatsApp</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         BARRA DE BÚSQUEDA Y FILTROS DE CATEGORÍA
+         ===================================================================== -->
+    <main class="max-w-2xl mx-auto px-4 mt-6">
+        
+        <!-- Buscador -->
+        <div class="relative mb-4">
+            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-rosebrand-400 text-sm"></i>
+            <input 
+                type="text" 
+                id="search-input" 
+                placeholder="Buscar producto (ej: sérum, labial, crema...)" 
+                class="w-full pl-10 pr-10 py-3 bg-white border border-rosebrand-200/80 rounded-2xl text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-rosebrand-300 focus:border-rosebrand-400 transition placeholder:text-stone-400"
+            >
+            <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Filtros por Categoría (Scroll horizontal en móviles) -->
+        <div id="category-filters" class="flex items-center gap-2 overflow-x-auto pb-3 mb-4 no-scrollbar">
+            <!-- Se generan dinámicamente con JS -->
+        </div>
+
+        <!-- Instrucción rápida para la clienta -->
+        <div class="bg-rosebrand-50/90 border border-rosebrand-100 rounded-xl p-3 mb-5 flex items-center gap-3 text-xs text-rosebrand-900">
+            <i class="fa-solid fa-wand-magic-sparkles text-rosebrand-500 text-base shrink-0"></i>
+            <p>Seleccioná las cantidades con los botones <strong>+</strong> y <strong>-</strong>. Cuando termines, tocá <strong>"Enviar Pedido"</strong> abajo para mandarlo por WhatsApp.</p>
+        </div>
+
+        <!-- Contador de resultados y estado de sincronización -->
+        <div class="flex items-center justify-between text-xs text-stone-500 mb-3 px-1">
+            <span id="results-count">Cargando catálogo...</span>
+            <button onclick="fetchCatalogFromAPI()" class="text-rosebrand-600 hover:text-rosebrand-800 font-medium flex items-center gap-1 transition">
+                <i class="fa-solid fa-rotate-right" id="sync-icon"></i> Actualizar precios
+            </button>
+        </div>
+
+        <!-- =====================================================================
+             ESTADO DE CARGA (SKELETON LOADER)
+             ===================================================================== -->
+        <div id="loading-state" class="space-y-3">
+            <div class="bg-white rounded-2xl p-4 border border-rosebrand-100 animate-pulse flex justify-between items-center">
+                <div class="space-y-2 w-2/3">
+                    <div class="h-3 bg-rosebrand-100 rounded w-16"></div>
+                    <div class="h-4 bg-stone-200 rounded w-full"></div>
+                    <div class="h-4 bg-rosebrand-200 rounded w-24"></div>
+                </div>
+                <div class="h-9 w-24 bg-rosebrand-50 rounded-xl"></div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-rosebrand-100 animate-pulse flex justify-between items-center">
+                <div class="space-y-2 w-2/3">
+                    <div class="h-3 bg-rosebrand-100 rounded w-16"></div>
+                    <div class="h-4 bg-stone-200 rounded w-5/6"></div>
+                    <div class="h-4 bg-rosebrand-200 rounded w-24"></div>
+                </div>
+                <div class="h-9 w-24 bg-rosebrand-50 rounded-xl"></div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-rosebrand-100 animate-pulse flex justify-between items-center">
+                <div class="space-y-2 w-2/3">
+                    <div class="h-3 bg-rosebrand-100 rounded w-16"></div>
+                    <div class="h-4 bg-stone-200 rounded w-4/5"></div>
+                    <div class="h-4 bg-rosebrand-200 rounded w-24"></div>
+                </div>
+                <div class="h-9 w-24 bg-rosebrand-50 rounded-xl"></div>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             ESTADO DE ERROR DE CONEXIÓN
+             ===================================================================== -->
+        <div id="error-state" class="hidden bg-white border border-rosebrand-200 rounded-2xl p-6 text-center shadow-sm">
+            <div class="w-12 h-12 rounded-full bg-rosebrand-100 text-rosebrand-600 flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-wifi"></i>
+            </div>
+            <h3 class="font-semibold text-stone-800 mb-1">No pudimos cargar la lista de precios</h3>
+            <p class="text-xs text-stone-500 mb-4" id="error-message">Verificá tu conexión a internet e intentá nuevamente.</p>
+            <button onclick="fetchCatalogFromAPI()" class="bg-rosebrand-600 hover:bg-rosebrand-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition shadow-sm">
+                Reintentar carga
+            </button>
+        </div>
+
+        <!-- =====================================================================
+             LISTA DE PRODUCTOS Y PRECIOS (Sin imágenes, limpia y elegante)
+             ===================================================================== -->
+        <div id="products-container" class="space-y-3">
+            <!-- Los productos se renderizan aquí mediante JavaScript -->
+        </div>
+
+        <!-- Botón para cargar más productos (Optimización para +1300 items) -->
+        <div id="load-more-container" class="hidden mt-6 text-center">
+            <button onclick="loadMoreProducts()" class="bg-white hover:bg-rosebrand-50 text-rosebrand-700 border border-rosebrand-200 font-semibold text-xs px-6 py-3 rounded-2xl shadow-sm transition active:scale-95">
+                Mostrar más productos (<span id="remaining-count">0</span> restantes)
+            </button>
+        </div>
+
+        <!-- Mensaje si no hay resultados en la búsqueda -->
+        <div id="empty-state" class="hidden text-center py-12 px-4">
+            <div class="w-12 h-12 rounded-full bg-rosebrand-100 text-rosebrand-400 flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-regular fa-face-frown"></i>
+            </div>
+            <p class="text-stone-600 font-medium text-sm">No encontramos productos con ese nombre o código.</p>
+            <button onclick="clearSearch()" class="mt-3 text-xs text-rosebrand-600 font-semibold underline">Ver toda la lista</button>
+        </div>
+
+    </main>
+
+    <!-- =====================================================================
+         BARRA FLOTANTE INFERIOR (RESUMEN DE PEDIDO Y BOTÓN WHATSAPP)
+         ===================================================================== -->
+    <div id="floating-cart-bar" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-rosebrand-200 shadow-[0_-8px_25px_-5px_rgba(225,29,72,0.12)] transition-transform duration-300 translate-y-full">
+        <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <div onclick="openOrderModal()" class="cursor-pointer flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                    <span id="cart-badge" class="bg-rosebrand-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+                    <span class="text-xs font-medium text-stone-500 truncate">Ver detalle del pedido</span>
+                    <i class="fa-solid fa-chevron-up text-[10px] text-rosebrand-400"></i>
+                </div>
+                <p id="cart-total-bar" class="text-lg font-bold text-stone-900 leading-tight mt-0.5">$0,00</p>
+            </div>
+            <button onclick="openOrderModal()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-semibold text-sm px-5 py-3 rounded-2xl shadow-md shadow-emerald-600/20 flex items-center gap-2 transition shrink-0">
+                <i class="fa-brands fa-whatsapp text-lg"></i>
+                <span>Revisar y Enviar</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL DE REVISIÓN Y ENVÍO DE PEDIDO POR WHATSAPP
+         ===================================================================== -->
+    <div id="order-modal" class="fixed inset-0 z-50 hidden bg-stone-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-rosebrand-100 max-h-[90vh] flex flex-col overflow-hidden animate-slide-up">
+            <!-- Cabecera Modal -->
+            <div class="px-5 py-4 border-b border-rosebrand-100 flex items-center justify-between bg-rosebrand-50/50">
+                <div>
+                    <h2 class="font-serif text-2xl font-bold text-rosebrand-900">Tu Pedido</h2>
+                    <p class="text-xs text-stone-500">Revisá los productos antes de enviar por WhatsApp</p>
+                </div>
+                <button onclick="closeOrderModal()" class="w-8 h-8 rounded-full bg-white text-stone-500 hover:text-stone-800 border border-stone-200 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Lista de items seleccionados -->
+            <div id="modal-items-list" class="p-5 overflow-y-auto space-y-3 flex-1">
+                <!-- Se llena con JS -->
+            </div>
+
+            <!-- Datos opcionales de la clienta -->
+            <div class="px-5 py-3 bg-stone-50 border-t border-stone-100 space-y-2.5">
+                <div>
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-500 mb-1">Tu Nombre (Opcional)</label>
+                    <input type="text" id="client-name" placeholder="Ej: María Gómez" class="w-full px-3.5 py-2 bg-white border border-stone-200 rounded-xl text-sm focus:outline-none focus:border-rosebrand-400">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-500 mb-1">Nota o aclaración (Opcional)</label>
+                    <input type="text" id="client-note" placeholder="Ej: Retiro en el local / Envío a domicilio..." class="w-full px-3.5 py-2 bg-white border border-stone-200 rounded-xl text-sm focus:outline-none focus:border-rosebrand-400">
+                </div>
+            </div>
+
+            <!-- Pie Modal: Total y Botón Enviar -->
+            <div class="p-5 border-t border-rosebrand-100 bg-white">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-sm font-medium text-stone-600">Total Estimado:</span>
+                    <span id="modal-total-price" class="text-2xl font-bold text-rosebrand-900">$0,00</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="clearCart()" class="px-4 py-3.5 rounded-2xl border border-stone-200 text-stone-500 hover:text-rosebrand-600 hover:border-rosebrand-200 text-xs font-semibold transition">
+                        Vaciar
+                    </button>
+                    <button onclick="sendWhatsAppOrder()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm py-3.5 px-5 rounded-2xl shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition">
+                        <i class="fa-brands fa-whatsapp text-xl"></i>
+                        <span>Enviar Pedido por WhatsApp</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast / Notificación discreta -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-stone-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
+        Mensaje
+    </div>
+
+    <style>
+        /* Ocultar barra de scroll en filtros manteniendo funcionalidad */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+
+    <script>
+        // =========================================================================
+        // CONFIGURACIÓN PRINCIPAL
+        // =========================================================================
+        // Número de WhatsApp Argentina: +54 9 + código de área (11) + número (34962811)
+        const WHATSAPP_PHONE = "5491134962811";
+
+        // URL de tu Google Apps Script con el listado de productos
+        const API_URL = "https://script.googleusercontent.com/macros/echo?user_content_key=AUkAhnQabAYaHJs4WPcjoLLXwPqoChSU9ZnOrFcvNqq7nWcAcfYPu8_6oT9POptGzaphsur52MfHAnlwaQMsv0-q7MrMKtz8hKQxo0bI-caVYTM196mZrMjUQM9awEYM8NEzxdAqOOoLDkuyMkKGwXizQV2bZKEs5i4OcmL8oOtMPPuTz-knGDjt43m8Z_zK9K46HOZyRwE4-_2ZXW6DeT3aKVKvhuXFNvi0y6NNpe-85Jt6XugX9IzkA00olaIElvQY-SHZ52OZwYtjNNTNRsOpdP_xXR2qFQ&lib=Manwm2JynN-f5lZ1__0N5C0Z73j3rQbBG";
+
+        // Estado de la aplicación
+        let allProducts = [];
+        let filteredProducts = [];
+        let cart = {}; // { codigo: cantidad }
+        let selectedCategory = "TODOS";
+        let searchQuery = "";
+        let visibleLimit = 60; // Mostrar de a 60 productos para fluidez extrema en móvil
+        const PAGE_SIZE = 60;
+
+        // Formateador de moneda Argentina ($ 23.061,44)
+        const priceFormatter = new Intl.NumberFormat('es-AR', {
+            style: 'currency',
+            currency: 'ARS',
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+        // =========================================================================
+        // INICIALIZACIÓN Y CARGA DESDE GOOGLE APPS SCRIPT
+        // =========================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSavedCart();
+            setupSearchListener();
+            fetchCatalogFromAPI();
+        });
+
+        async function fetchCatalogFromAPI() {
+            const loadingEl = document.getElementById('loading-state');
+            const errorEl = document.getElementById('error-state');
+            const containerEl = document.getElementById('products-container');
+            const syncIcon = document.getElementById('sync-icon');
+
+            loadingEl.classList.remove('hidden');
+            errorEl.classList.add('hidden');
+            containerEl.innerHTML = '';
+            document.getElementById('load-more-container').classList.add('hidden');
+            syncIcon.classList.add('fa-spin');
+
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
+                
+                const data = await response.json();
+                
+                if (data && data.estado === "success" && Array.isArray(data.productos)) {
+                    // Normalizamos y asignamos categoría automática basada en palabras clave o marca
+                    allProducts = data.productos.map(item => ({
+                        codigo: String(item.codigo || '').trim(),
+                        nombre: String(item.nombre || '').trim(),
+                        precio: parseFloat(item.precio_venta) || 0,
+                        categoria: detectCategory(String(item.nombre || ''))
+                    }));
+
+                    buildCategoryFilters();
+                    applyFilters();
+                    showToast(`✓ ${allProducts.length} productos actualizados`);
+                } else {
+                    throw new Error("El formato de respuesta del script no es válido.");
+                }
+            } catch (error) {
+                console.error("Error cargando catálogo:", error);
+                errorEl.classList.remove('hidden');
+                document.getElementById('error-message').textContent = 
+                    "No se pudo conectar con la lista de precios. Verificá tu conexión e intentá de nuevo.";
+                document.getElementById('results-count').textContent = "Sin conexión";
+            } finally {
+                loadingEl.classList.add('hidden');
+                syncIcon.classList.remove('fa-spin');
+            }
+        }
+
+        // =========================================================================
+        // DETECCIÓN INTELIGENTE DE CATEGORÍAS SEGÚN EL NOMBRE DEL PRODUCTO
+        // =========================================================================
+        function detectCategory(nombre) {
+            const n = nombre.toUpperCase();
+            if (n.includes('SHAMPOO') || n.includes('ACOND') || n.includes('CAPILAR') || n.includes('KERAT') || n.includes('ARGAN') || n.includes('MASCARA') || n.includes('AMPOLLA') || n.includes('TINTURA') || n.includes('SILICONA') || n.includes('BOMBONERA')) {
+                return 'Capilar';
+            }
+            if (n.includes('LABIAL') || n.includes('RIMEL') || n.includes('MASCARA PESTA') || n.includes('DELINEADOR') || n.includes('BASE') || n.includes('RUBOR') || n.includes('SOMBRA') || n.includes('CORRECTOR') || n.includes('POLVO') || n.includes('GLOSS') || n.includes('ESMALTE')) {
+                return 'Maquillaje';
+            }
+            if (n.includes('CREMA') || n.includes('SERUM') || n.includes('FACIAL') || n.includes('MICELAR') || n.includes('LIMPIEZA') || n.includes('EXFOLIANTE') || n.includes('HIDRATANTE') || n.includes('CONTORNO')) {
+                return 'Skincare';
+            }
+            if (n.includes('PERFUME') || n.includes('FRAGANCIA') || n.includes('COLONIA') || n.includes('BODY') || n.includes('DESODORANTE')) {
+                return 'Fragancias';
+            }
+            if (n.includes('CERA') || n.includes('DEPIL') || n.includes('BROCHA') || n.includes('ESPONJA') || n.includes('PINZA') || n.includes('LIMA')) {
+                return 'Accesorios';
+            }
+            return 'Otros';
+        }
+
+        function buildCategoryFilters() {
+            const container = document.getElementById('category-filters');
+            const counts = { TODOS: allProducts.length };
+
+            allProducts.forEach(p => {
+                counts[p.categoria] = (counts[p.categoria] || 0) + 1;
+            });
+
+            // Ordenamos las categorías principales
+            const order = ['TODOS', 'Capilar', 'Maquillaje', 'Skincare', 'Fragancias', 'Accesorios', 'Otros'];
+            const availableCategories = order.filter(cat => counts[cat] > 0);
+
+            container.innerHTML = availableCategories.map(cat => {
+                const isActive = selectedCategory === cat;
+                const label = cat === 'TODOS' ? `Todos (${counts[cat]})` : `${cat} (${counts[cat]})`;
+                return `
+                    <button 
+                        onclick="selectCategory('${cat}')"
+                        class="px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition shrink-0 ${
+                            isActive 
+                            ? 'bg-rosebrand-600 text-white shadow-sm shadow-rosebrand-600/20' 
+                            : 'bg-white text-stone-600 border border-rosebrand-200/80 hover:bg-rosebrand-50'
+                        }">
+                        ${label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(category) {
+            selectedCategory = category;
+            visibleLimit = PAGE_SIZE;
+            buildCategoryFilters();
+            applyFilters();
+        }
+
+        // =========================================================================
+        // BUSCADOR Y FILTRADO
+        // =========================================================================
+        function setupSearchListener() {
+            const input = document.getElementById('search-input');
+            const clearBtn = document.getElementById('clear-search');
+            let debounceTimer;
+
+            input.addEventListener('input', (e) => {
+                clearTimeout(debounceTimer);
+                const val = e.target.value;
+                clearBtn.classList.toggle('hidden', val.length === 0);
+
+                debounceTimer = setTimeout(() => {
+                    searchQuery = val.trim().toLowerCase();
+                    visibleLimit = PAGE_SIZE;
+                    applyFilters();
+                }, 180);
+            });
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            searchQuery = '';
+            document.getElementById('clear-search').classList.add('hidden');
+            visibleLimit = PAGE_SIZE;
+            applyFilters();
+        }
+
+        function applyFilters() {
+            filteredProducts = allProducts.filter(product => {
+                const matchesCategory = selectedCategory === 'TODOS' || product.categoria === selectedCategory;
+                if (!matchesCategory) return false;
+
+                if (!searchQuery) return true;
+
+                // Búsqueda por palabras múltiples o código exacto
+                const terms = searchQuery.split(/\s+/);
+                const haystack = `${product.codigo} ${product.nombre}`.toLowerCase();
+                return terms.every(term => haystack.includes(term));
+            });
+
+            renderProducts();
+        }
+
+        function loadMoreProducts() {
+            visibleLimit += PAGE_SIZE;
+            renderProducts();
+        }
+
+        // =========================================================================
+        // RENDERIZADO DE LA LISTA DE PRECIOS
+        // =========================================================================
+        function renderProducts() {
+            const container = document.getElementById('products-container');
+            const emptyState = document.getElementById('empty-state');
+            const loadMoreContainer = document.getElementById('load-more-container');
+            const resultsCount = document.getElementById('results-count');
+
+            if (filteredProducts.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                loadMoreContainer.classList.add('hidden');
+                resultsCount.textContent = '0 productos encontrados';
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            const slice = filteredProducts.slice(0, visibleLimit);
+            resultsCount.textContent = `Mostrando ${slice.length} de ${filteredProducts.length} productos`;
+
+            container.innerHTML = slice.map(product => {
+                const qty = cart[product.codigo] || 0;
+                const isSelected = qty > 0;
+
+                return `
+                    <div id="card-${product.codigo}" class="bg-white rounded-2xl p-4 border transition-all duration-200 flex items-center justify-between gap-3 shadow-xs ${
+                        isSelected 
+                        ? 'border-rosebrand-400 bg-rosebrand-50/20 ring-1 ring-rosebrand-300' 
+                        : 'border-rosebrand-100/90 hover:border-rosebrand-200'
+                    }">
+                        <!-- Información del producto (Sin imágenes, limpio y claro) -->
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-[10px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-stone-100 text-stone-500">
+                                    Cód. ${product.codigo}
+                                </span>
+                                <span class="text-[10px] font-medium text-rosebrand-500">
+                                    ${product.categoria}
+                                </span>
+                            </div>
+                            <h3 class="text-sm sm:text-base font-semibold text-stone-800 leading-snug break-words">
+                                ${escapeHtml(product.nombre)}
+                            </h3>
+                            <p class="text-base sm:text-lg font-bold text-rosebrand-900 mt-1">
+                                ${priceFormatter.format(product.precio)}
+                            </p>
+                        </div>
+
+                        <!-- Controles de cantidad (+ / -) -->
+                        <div class="shrink-0">
+                            ${qty === 0 ? `
+                                <button 
+                                    onclick="updateQuantity('${product.codigo}', 1)" 
+                                    class="bg-rosebrand-50 hover:bg-rosebrand-600 text-rosebrand-700 hover:text-white border border-rosebrand-200 hover:border-rosebrand-600 font-semibold text-xs px-4 py-2.5 rounded-xl transition active:scale-95 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-plus text-[11px]"></i>
+                                    <span>Agregar</span>
+                                </button>
+                            ` : `
+                                <div class="flex items-center bg-rosebrand-600 text-white rounded-xl p-1 shadow-sm">
+                                    <button 
+                                        onclick="updateQuantity('${product.codigo}', -1)" 
+                                        class="w-8 h-8 rounded-lg hover:bg-rosebrand-700 flex items-center justify-center transition active:scale-90"
+                                        aria-label="Restar unidad">
+                                        <i class="fa-solid fa-minus text-xs"></i>
+                                    </button>
+                                    <span class="w-8 text-center font-bold text-sm select-none">${qty}</span>
+                                    <button 
+                                        onclick="updateQuantity('${product.codigo}', 1)" 
+                                        class="w-8 h-8 rounded-lg hover:bg-rosebrand-700 flex items-center justify-center transition active:scale-90"
+                                        aria-label="Sumar unidad">
+                                        <i class="fa-solid fa-plus text-xs"></i>
+                                    </button>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Mostrar botón "Cargar más" si quedan productos ocultos
+            const remaining = filteredProducts.length - slice.length;
+            if (remaining > 0) {
+                loadMoreContainer.classList.remove('hidden');
+                document.getElementById('remaining-count').textContent = remaining;
+            } else {
+                loadMoreContainer.classList.add('hidden');
+            }
+        }
+
+        // =========================================================================
+        // GESTIÓN DEL CARRITO DE PEDIDOS
+        // =========================================================================
+        function updateQuantity(codigo, delta) {
+            const current = cart[codigo] || 0;
+            const next = current + delta;
+
+            if (next <= 0) {
+                delete cart[codigo];
+            } else {
+                cart[codigo] = next;
+            }
+
+            saveCart();
+            updateCartUI();
+            renderProducts(); // Actualiza los botones en la lista visible
+            
+            // Si el modal está abierto, actualizar también su lista
+            if (!document.getElementById('order-modal').classList.contains('hidden')) {
+                renderModalItems();
+            }
+        }
+
+        function updateCartUI() {
+            let totalItems = 0;
+            let totalPrice = 0;
+
+            Object.entries(cart).forEach(([codigo, qty]) => {
+                const product = allProducts.find(p => p.codigo === codigo);
+                if (product) {
+                    totalItems += qty;
+                    totalPrice += product.precio * qty;
+                }
+            });
+
+            const bar = document.getElementById('floating-cart-bar');
+            const badge = document.getElementById('cart-badge');
+            const totalBar = document.getElementById('cart-total-bar');
+
+            badge.textContent = totalItems;
+            totalBar.textContent = priceFormatter.format(totalPrice);
+
+            if (totalItems > 0) {
+                bar.classList.remove('translate-y-full');
+            } else {
+                bar.classList.add('translate-y-full');
+                closeOrderModal();
+            }
+        }
+
+        function openOrderModal() {
+            if (Object.keys(cart).length === 0) return;
+            renderModalItems();
+            document.getElementById('order-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeOrderModal() {
+            document.getElementById('order-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function renderModalItems() {
+            const listEl = document.getElementById('modal-items-list');
+            const totalEl = document.getElementById('modal-total-price');
+            let totalPrice = 0;
+            let html = '';
+
+            Object.entries(cart).forEach(([codigo, qty]) => {
+                const product = allProducts.find(p => p.codigo === codigo);
+                if (!product) return;
+
+                const subtotal = product.precio * qty;
+                totalPrice += subtotal;
+
+                html += `
+                    <div class="flex items-center justify-between gap-3 bg-rosebrand-50/40 border border-rosebrand-100 rounded-2xl p-3">
+                        <div class="min-w-0 flex-1">
+                            <span class="text-[10px] font-mono text-stone-400 block">Cód. ${product.codigo}</span>
+                            <p class="text-xs sm:text-sm font-semibold text-stone-800 leading-tight">${escapeHtml(product.nombre)}</p>
+                            <p class="text-xs text-rosebrand-700 font-bold mt-1">
+                                ${qty} x ${priceFormatter.format(product.precio)} = <span class="text-rosebrand-950">${priceFormatter.format(subtotal)}</span>
+                            </p>
+                        </div>
+                        <div class="flex items-center bg-white border border-rosebrand-200 rounded-xl p-0.5 shrink-0">
+                            <button onclick="updateQuantity('${product.codigo}', -1)" class="w-7 h-7 text-rosebrand-700 hover:bg-rosebrand-50 rounded-lg flex items-center justify-center">
+                                <i class="fa-solid fa-minus text-[10px]"></i>
+                            </button>
+                            <span class="w-7 text-center text-xs font-bold text-stone-800">${qty}</span>
+                            <button onclick="updateQuantity('${product.codigo}', 1)" class="w-7 h-7 text-rosebrand-700 hover:bg-rosebrand-50 rounded-lg flex items-center justify-center">
+                                <i class="fa-solid fa-plus text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            listEl.innerHTML = html;
+            totalEl.textContent = priceFormatter.format(totalPrice);
+        }
+
+        function clearCart() {
+            cart = {};
+            saveCart();
+            updateCartUI();
+            renderProducts();
+            showToast("Pedido vaciado");
+        }
+
+        // =========================================================================
+        // GENERACIÓN DE MENSAJE ORDENADO Y ENVÍO A WHATSAPP ARGENTINA
+        // =========================================================================
+        function sendWhatsAppOrder() {
+            const entries = Object.entries(cart);
+            if (entries.length === 0) return;
+
+            const brandName = document.getElementById('brand-name').textContent.trim();
+            const clientName = document.getElementById('client-name').value.trim();
+            const clientNote = document.getElementById('client-note').value.trim();
+
+            let totalUnits = 0;
+            let totalAmount = 0;
+            let itemsLines = [];
+
+            entries.forEach(([codigo, qty], index) => {
+                const product = allProducts.find(p => p.codigo === codigo);
+                if (!product) return;
+
+                const subtotal = product.precio * qty;
+                totalUnits += qty;
+                totalAmount += subtotal;
+
+                // Formato limpio y ordenado por ítem con código incluido para fácil armado
+                itemsLines.push(
+                    `*${index + 1}.* [${product.codigo}] ${product.nombre}\n` +
+                    `    Cant: *${qty}* x ${priceFormatter.format(product.precio)} = *${priceFormatter.format(subtotal)}*`
+                );
+            });
+
+            // Construcción del mensaje final estructurado para WhatsApp
+            let message = `✨ *NUEVO PEDIDO - ${brandName.toUpperCase()}* ✨\n`;
+            message += `📅 Fecha: ${new Date().toLocaleDateString('es-AR')}\n`;
+            if (clientName) {
+                message += `👤 Clienta: *${clientName}*\n`;
+            }
+            message += `----------------------------------\n`;
+            message += `*DETALLE DEL PEDIDO:*\n\n`;
+            message += itemsLines.join('\n\n');
+            message += `\n----------------------------------\n`;
+            message += `📦 Total de artículos: *${totalUnits}*\n`;
+            message += `💰 *TOTAL A PAGAR: ${priceFormatter.format(totalAmount)}*\n`;
+            if (clientNote) {
+                message += `📝 Nota: _${clientNote}_\n`;
+            }
+            message += `\n¡Hola! Te envío mi pedido para coordinar entrega y pago. 💖`;
+
+            // Enlace universal de WhatsApp (funciona en móvil y WhatsApp Web)
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodedMessage}`;
+
+            window.open(whatsappUrl, '_blank');
+        }
+
+        // =========================================================================
+        // PERSISTENCIA LOCAL DEL CARRITO
+        // =========================================================================
+        function saveCart() {
+            try { localStorage.setItem('beauty_catalog_cart', JSON.stringify(cart)); } catch (e) {}
+        }
+
+        function loadSavedCart() {
+            try {
+                const saved = localStorage.getItem('beauty_catalog_cart');
+                if (saved) {
+                    cart = JSON.parse(saved);
+                    updateCartUI();
+                }
+            } catch (e) {}
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 2500);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
